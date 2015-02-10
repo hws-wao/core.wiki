@@ -1,7 +1,7 @@
 # WAOリファレンス
 
 ## 目次
-- [はじめに](#はじめに)
+- [はじめに](#hajimeni)
 - 開発環境の構築
 - WAOの基礎
 
@@ -15,7 +15,7 @@
 - データベースからの取得
 - ファイル情報の取得
 
-#### データ表示（HTMLタグ属性）
+#### <a name="data_hyouji">データ表示（HTMLタグ属性）
 - [data-wao-bind](#data-wao-bind)
 - data-wao-bind-attribute
 - data-wao-iterator
@@ -29,7 +29,7 @@
 
 ---
 
-## はじめに
+## <a name="hajimeni">はじめに
 
 ## データ表示（HTMLタグ属性）
 ### data-wao-bind
@@ -67,4 +67,4 @@ http://ホスト名:ポート番号/index.html?event.id=123
 </body></html>
 ```
 
-[目次へ戻る](## 目次)
+[目次へ戻る](#data_hyouji)
