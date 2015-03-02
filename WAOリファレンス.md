@@ -18,7 +18,7 @@
 #### <a name="data_hyouji">データ表示（HTMLタグ属性）
 - [data-wao-bind](#data-wao-bind)
 - [data-wao-bind-attribute](#data-wao-bind-attribute)
-- data-wao-iterator
+- [data-wao-iterator](#data-wao-iterator)
 - src, href, action
 
 #### その他の機能
@@ -94,7 +94,7 @@ http://ホスト名:ポート番号/index.html?event.id=123
 
 ### data-wao-bind-attribute
 
-属性に値を表示することも可能です。class属性の値を変更してスタイルシートによって表示を変更する場合などに有効です。
+属性に値を設定することも可能です。class属性の値を変更してスタイルシートによって表示を変更する場合などに有効です。
 ```html
 <div data-wao-bind-attribute="collection.property">属性名を指定して属性値を設定します</div>
 ```
@@ -127,6 +127,58 @@ http://ホスト名:ポート番号/index.html?event.id=123
 <html><head><title>data-wao-bind-attributeの例</title></head>
 <body>
 <h1 id="123">忘年会</h1>
+</body></html>
+```
+
+[目次へ戻る](#data_hyouji)
+
+### data-wao-iterator
+
+データを繰り返し表示するには、繰り返したい要素全体の先頭タグにdata-wao-iterator属性を指定します。
+
+```html
+<ul>
+  <li data-wao-iterator="collection" data-wao-bind="collection.property">この文字列は置き換えられます</li>
+</ul>
+```
+___collection___ ： 繰り返し表示する対象のデータを___コレクション名___の形式で指定します。
+
+出力時にはdata-wao-iterator属性は削除されます。この属性情報がクライアントに出力されることはありません。
+データベースから3件のデータを取得して、そのデータを表示させる例をあげます。以下のURLにアクセスしたとします。
+```
+http://ホスト名:ポート番号/index.html
+```
+
+このHTMLファイルの内容が以下のとおりだとします。
+```html
+<!DOCTYPE html>
+<html><head><title>data-wao-iteratorの例</title></head>
+<body>
+<ul>
+  <li data-wao-iterator="employee" data-wao-bind="employee.name">社員名</li>
+</ul>
+</body></html>
+```
+
+HTMLファイルではemployeeコレクションを指定している箇所があるので、GETパラメタで条件を指定しなくともemployeeデータの全件を取得します。取得できたJSONが以下だと仮定します。
+```javascript
+{ employee: [
+  { name: "鈴木" },
+  { name: "佐藤" },
+  { name: "山田" }
+] }
+```
+
+この場合の出力結果は以下のとおりとなります。
+```html
+<!DOCTYPE html>
+<html><head><title>data-wao-iteratorの例</title></head>
+<body>
+<ul>
+  <li>鈴木</li>
+  <li>佐藤</li>
+  <li>山田</li>
+</ul>
 </body></html>
 ```
 
