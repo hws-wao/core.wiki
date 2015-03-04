@@ -16,9 +16,10 @@
 - ファイル情報の取得
 
 #### <a name="data_hyouji">データ表示（HTMLタグ属性）
-- [data-wao-bind](#data-wao-bind)
-- [data-wao-bind-attribute](#data-wao-bind-attribute)
-- [data-wao-iterator](#data-wao-iterator)
+- [データを表示する data-wao-bind属性](#data-wao-bind)
+- [属性値を設定する data-wao-bind-attribute属性](#data-wao-bind-attribute)
+- [繰り返し処理する data-wao-iterator属性](#data-wao-iterator)
+ - data-wao-iteratorによる多重ループ
 - src, href, action
 
 #### その他の機能
@@ -52,7 +53,7 @@ WAOが目指すのは、できる限り不要なものを排除して、最低�
 
 ## データ表示（HTMLタグ属性）
 
-### data-wao-bind
+### <a name="data-wao-bind"></a>データを表示する data-wao-bind属性
 
 取得したデータをHTML上に表示させるには、対象のタグにdata-wao-bind属性を指定します。
 ```html
@@ -92,7 +93,7 @@ http://ホスト名:ポート番号/index.html?event.id=123
 
 ---
 
-### data-wao-bind-attribute
+### <a name="data-wao-bind-attribute"></a>属性値を設定する data-wao-bind-attribute属性
 
 属性に値を設定することも可能です。class属性の値を変更してスタイルシートによって表示を変更する場合などに有効です。
 ```html
@@ -132,7 +133,9 @@ http://ホスト名:ポート番号/index.html?event.id=123
 
 [目次へ戻る](#data_hyouji)
 
-### data-wao-iterator
+---
+
+### <a name="data-wao-iterator"></a>繰り返し処理する data-wao-iterator属性
 
 データを繰り返し表示するには、繰り返したい要素全体の先頭タグにdata-wao-iterator属性を指定します。
 
@@ -178,6 +181,63 @@ HTMLファイルではemployeeコレクションを指定している箇所が�
   <li>鈴木</li>
   <li>佐藤</li>
   <li>山田</li>
+</ul>
+</body></html>
+```
+#### data-wao-iteratorによる多重ループ
+
+data-wao-iteratorでは多重ループを処理することもできます。
+データを表示させたいjsonの内容が入れ子に配列になっていれば
+（添字を気にすることなく）項目名をドット(".")つなぎで指定するだけでOKです。
+
+```javascript
+{ division: [
+  { name: "営業",
+    employee: [
+      { name: "鈴木" },
+      { name: "佐藤" }
+  ] },
+  { name: "経理",
+    employee: [
+      { name: "山田" }
+  ] }
+] }
+```
+
+```html
+<!DOCTYPE html>
+<html><head><title>data-wao-iteratorの多重ループ例</title></head>
+<body>
+<ul>
+  <li data-wao-iterator="division">
+    <span data-wao-bind="division">部署名</span>
+    <ul>
+      <li data-wao-iterator="division.employee" data-wao-bind="division.employee.name">社員名</li>
+    </ul>
+  </li>
+</ul>
+</body></html>
+```
+
+この場合の出力結果は以下のとおりとなります。
+```html
+<!DOCTYPE html>
+<html><head><title>data-wao-iteratorの多重ループ例</title></head>
+<body>
+<ul>
+  <li>
+    <span>営業</span>
+    <ul>
+      <li>鈴木</li>
+      <li>佐藤</li>
+    </ul>
+  </li>
+  <li>
+    <span>経理</span>
+    <ul>
+      <li>山田</li>
+    </ul>
+  </li>
 </ul>
 </body></html>
 ```
