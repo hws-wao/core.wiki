@@ -21,7 +21,7 @@
 - [繰り返し処理する data-wao-iterator属性](#data-wao-iterator)
  - [data-wao-iteratorによる多重ループ](#data-wao-iterator_loop)
  - [兄弟要素の取り扱い](#data-wao-iterator_node)
-- src, href, action
+- [GETパラメタを書き換える src/href/action/content属性](#bind-get-param)
 
 #### その他の機能
 - http-equiv="refresh"によるリダイレクト処理
@@ -39,7 +39,7 @@ WAO（ワオ）は動的なWEBサイトを動かすためのミドルウェア�
 ##### プログラミングレス
 必要なファイルはHTMLだけです。WEBアプリケーションの基本動作、データを登録する・データを表示する、この２つの動作はHTMLの知識とWAOを利用する上での記述ルールさえ覚えれば簡単に作成することができます。データを登録するにはHTMLフォームを、データを表示するにはクエリストリングとHTMLタグの属性を使用します。この基本さえ理解すれば、記述ルールは直感的であるよう決められており「このタグにこのデータを表示したい」といった動作を即座に作成することが可能です。
 ##### スキームレス
-データのやりとりはjson形式に統一されているのでRDBのようにテーブル定義を行うなどデータベースの構築を行う必要がありません。HTMLファイルに記述さえすればデータは登録され、表示されます。
+データのやりとりはJSON形式に統一されているのでRDBのようにテーブル定義を行うなどデータベースの構築を行う必要がありません。HTMLファイルに記述さえすればデータは登録され、表示されます。
 ##### 開発環境不要
 一般的な開発では必ず必要となる開発環境を用意する必要はありません。あなたが作成したHTMLがあなたのパソコンのブラウザで動作すれば、それだけでWEBアプリケーションの開発が可能になります。WAOはコアアーキテクトにJavascript(Node.js)を採用しており、フロントエンドとの親和性が高く作られています。サーバー上で動作するほとんどの機能をブラウザ上でシミュレーション動作できるようになっています。
 #### 実は要らないものだらけ
@@ -188,7 +188,7 @@ HTMLファイルではemployeeコレクションを指定している箇所が�
 #### <a name="data-wao-iterator_loop"></a>data-wao-iteratorによる多重ループ
 
 data-wao-iteratorでは多重ループを処理することもできます。
-データを表示させたいjsonの内容が入れ子に配列になっていれば
+データを表示させたいJSONの内容が入れ子に配列になっていれば
 （添字を気にすることなく）項目名をドット(".")つなぎで指定するだけでOKです。
 
 ```javascript
@@ -281,6 +281,8 @@ data-wao-iterator属性が含まれるタグと同じレベルで自身よりも
 ただし、削除対象となるタグにWAO用の属性が指定されている場合は、そのタグは削除されません。
 ただ単にそのタグを残したい場合はdata-wao属性にkeepという値を設定します。
 
+**※現時点で対応しているのはdata-wao-bind属性とdata-wao属性(keep値指定時のみ）です。それ以外は削除されます。**
+
 ```html
 <!DOCTYPE html>
 <html><head><title>兄弟要素の取り扱い</title></head>
@@ -305,6 +307,69 @@ data-wao-iterator属性が含まれるタグと同じレベルで自身よりも
   <li>山田</li>
   <li>この要素は残ります</li>
   <li>営業</li>
+</ul>
+</body></html>
+```
+
+[目次へ戻る](#data_hyouji)
+
+---
+
+### <a name="bind-get-param"></a>GETパラメタを書き換える src/href/action/content属性
+
+一覧画面から詳細画面へ移動するためのURL生成など、GETパラメタの値を変更したい場合に利用します。
+data-wao-bind-src属性を指定するなども実現可能ですがその場合の指定方法は煩雑になるので、
+GETパラメタを書き換える方法がより直感的に記載することができます。静的HTMLでそのまま画面遷移を確認することも可能になります。
+
+```html
+<a href="index.html?collection.property=">リンク</a>
+```
+
+___collection.property___ ： GETパラメタを書き換えたいパラメタ名だけを指定します。値が指定されている場合は動作しません。
+
+```
+http://ホスト名:ポート番号/list.html
+```
+このHTMLファイルの内容が以下のとおりだとします。
+```html
+<!DOCTYPE html>
+<html><head><title>GETパラメタを書き換える</title></head>
+<body>
+<ul>
+  <li data-wao-iterator="employee">
+    <a href="detail.html?employee.id=" data-wao-bind="employee.name">社員名</a>
+  </li>
+</ul>
+</body></html>
+```
+
+HTMLファイルではemployeeコレクションを指定している箇所があるので、GETパラメタで条件を指定しなくともemployeeデータの全件を取得します。取得できたJSONが以下だと仮定します。
+```javascript
+{ employee: [
+  { id: 123,
+    name: "鈴木" },
+  { id: 456,
+    name: "佐藤" },
+  { id: 789,
+    name: "山田" }
+] }
+```
+この場合の出力結果は以下のとおりです。
+
+```html
+<!DOCTYPE html>
+<html><head><title>GETパラメタを書き換える</title></head>
+<body>
+<ul>
+  <li>
+    <a href="detail.html?employee.id=123">鈴木</a>
+  </li>
+  <li>
+    <a href="detail.html?employee.id=456">佐藤</a>
+  </li>
+  <li>
+    <a href="detail.html?employee.id=789">山田</a>
+  </li>
 </ul>
 </body></html>
 ```
