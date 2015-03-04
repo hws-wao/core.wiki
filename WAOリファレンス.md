@@ -19,7 +19,8 @@
 - [データを表示する data-wao-bind属性](#data-wao-bind)
 - [属性値を設定する data-wao-bind-attribute属性](#data-wao-bind-attribute)
 - [繰り返し処理する data-wao-iterator属性](#data-wao-iterator)
- - data-wao-iteratorによる多重ループ
+ - [data-wao-iteratorによる多重ループ](#data-wao-iterator_loop)
+ - [兄弟要素の取り扱い](#data-wao-iterator_node)
 - src, href, action
 
 #### その他の機能
@@ -184,7 +185,7 @@ HTMLファイルではemployeeコレクションを指定している箇所が�
 </ul>
 </body></html>
 ```
-#### data-wao-iteratorによる多重ループ
+#### <a name="data-wao-iterator_loop"></a>data-wao-iteratorによる多重ループ
 
 data-wao-iteratorでは多重ループを処理することもできます。
 データを表示させたいjsonの内容が入れ子に配列になっていれば
@@ -238,6 +239,74 @@ data-wao-iteratorでは多重ループを処理することもできます。
       <li>山田</li>
     </ul>
   </li>
+</ul>
+</body></html>
+```
+
+#### <a name="data-wao-iterator_node"></a>兄弟要素の取り扱い
+
+WAOはHTMLファイルで見たままにWEBアプリケーションが動作することを目指しています。
+そのため、一覧画面など静的HTMLファイルの状態では複数件のダミーデータが含まれることを想定して
+data-wao-iterator属性が含まれるタグと同じレベルで自身よりも後のタグを自動的に削除します。
+
+```html
+<!DOCTYPE html>
+<html><head><title>兄弟要素の取り扱い</title></head>
+<body>
+<ul>
+  <li>この要素は残ります</li>
+  <li data-wao-iterator="employee" data-wao-bind="employee.name">社員名</li>
+  <li>この要素は削除されます1</li>
+  <li>この要素は削除されます2</li>
+  <li>この要素は削除されます3</li>
+</ul>
+</body></html>
+```
+
+出力されるHTMLは以下のとおりです。
+
+```html
+<!DOCTYPE html>
+<html><head><title>兄弟要素の取り扱い</title></head>
+<body>
+<ul>
+  <li>この要素は残ります</li>
+  <li>鈴木</li>
+  <li>佐藤</li>
+  <li>山田</li>
+</ul>
+</body></html>
+```
+
+ただし、削除対象となるタグにWAO用の属性が指定されている場合は、そのタグは削除されません。
+ただ単にそのタグを残したい場合はdata-wao属性にkeepという値を設定します。
+
+```html
+<!DOCTYPE html>
+<html><head><title>兄弟要素の取り扱い</title></head>
+<body>
+<ul>
+  <li>この要素は残ります</li>
+  <li data-wao-iterator="employee" data-wao-bind="employee.name">社員名</li>
+  <li>この要素は削除されます1</li>
+  <li data-wao="keep">この要素は削除されます2</li>
+  <li data-wao-bind="division">この要素は削除されます3</li>
+</ul>
+</body></html>
+```
+出力されるHTMLは以下のとおりです。
+
+```html
+<!DOCTYPE html>
+<html><head><title>兄弟要素の取り扱い</title></head>
+<body>
+<ul>
+  <li>この要素は残ります</li>
+  <li>鈴木</li>
+  <li>佐藤</li>
+  <li>山田</li>
+  <li>この要素は削除されます2</li>
+  <li>営業</li>
 </ul>
 </body></html>
 ```
