@@ -286,11 +286,10 @@ data-wao-iterator属性が含まれるタグと同じレベルで自身よりも
 <html><head><title>兄弟要素の取り扱い</title></head>
 <body>
 <ul>
-  <li>この要素は残ります</li>
   <li data-wao-iterator="employee" data-wao-bind="employee.name">社員名</li>
-  <li>この要素は削除されます1</li>
-  <li data-wao="keep">この要素は削除されます2</li>
-  <li data-wao-bind="division">この要素は削除されます3</li>
+  <li>この要素は削除されます</li>
+  <li data-wao="keep">この要素は残ります</li>
+  <li data-wao-bind="division">この内容は書き換えられます</li>
 </ul>
 </body></html>
 ```
@@ -301,11 +300,10 @@ data-wao-iterator属性が含まれるタグと同じレベルで自身よりも
 <html><head><title>兄弟要素の取り扱い</title></head>
 <body>
 <ul>
-  <li>この要素は残ります</li>
   <li>鈴木</li>
   <li>佐藤</li>
   <li>山田</li>
-  <li>この要素は削除されます2</li>
+  <li>この要素は残ります</li>
   <li>営業</li>
 </ul>
 </body></html>
