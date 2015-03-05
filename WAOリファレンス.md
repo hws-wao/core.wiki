@@ -17,6 +17,7 @@
 
 #### <a name="data_hyouji">データ表示（HTMLタグ属性）
 - [データを表示する data-wao-bind属性](#data-wao-bind)
+ - [パイプによってデータを加工する](#data-wao-bind_pipe)
 - [属性値を設定する data-wao-bind-attribute属性](#data-wao-bind-attribute)
 - [繰り返し処理する data-wao-iterator属性](#data-wao-iterator)
  - [data-wao-iteratorによる多重ループ](#data-wao-iterator_loop)
@@ -31,7 +32,7 @@
 
 ---
 
-## <a name="hajimeni">はじめに
+## <a name="hajimeni"></a>はじめに
 
 WAO（ワオ）は動的なWEBサイトを動かすためのミドルウェアです。プログラミングレスでWEBアプリケーションを開発・製作できることを目標としています。プログラムを必要とする所謂フレームワークではなく、とは言えCMSのような定型的なサイトを作成するためのものでもない、その中間に位置するエンジンであり、開発ツールです。
 
@@ -60,7 +61,9 @@ WAOが目指すのは、できる限り不要なものを排除して、最低�
 ```html
 <div data-wao-bind="collection.property">この文字列は置き換えられます</div>
 ```
-___collection.property___ ： 表示する対象のデータを___コレクション名.プロパティ名___の形式で指定します。
+|書式|解説|
+|---|---|
+|___collection.property___|表示する対象のデータを___コレクション名.プロパティ名___の形式で指定します。|
 
 出力時にはdata-wao-bind属性は削除されます。この属性情報がクライアントに出力されることはありません。
 データベースから1件のデータを取得して、そのデータを表示させる例をあげます。以下のURLにアクセスしたとします。
@@ -90,6 +93,23 @@ http://ホスト名:ポート番号/index.html?event.id=123
 </body></html>
 ```
 
+#### <a name="data-wao-bind_pipe"></a>パイプによってデータを加工する
+
+data-wao-bind属性で参照した値は**パイプ**という機能によって、その値を加工または変換することができます。
+
+```html
+<div data-wao-bind="collection.property|func">この文字列は置き換えられます</div>
+```
+
+|書式|解説|
+|---|---|
+|___func___|値を加工するjavascriptの関数を下記で説明するオブジェクトの___プロパティ名___で指定します。|
+
+実行したい関数はjavascriptファイルに記述して、アプリケーションのベースディレクトリから辿って以下の位置に配置します。
+```
+/templates/_LOCAL/exec_at_server/
+```
+
 [目次へ戻る](#data_hyouji)
 
 ---
@@ -100,9 +120,10 @@ http://ホスト名:ポート番号/index.html?event.id=123
 ```html
 <div data-wao-bind-attribute="collection.property">属性名を指定して属性値を設定します</div>
 ```
-data-wao-bind-___attribute___ ： ___data-wao-bind-___に続けて設定対象となる属性名を指定します。
-
-___collection.property___ ： 属性値に設定する対象のデータを___コレクション名.プロパティ名___の形式で指定します。
+|書式|解説|
+|---|---|
+|data-wao-bind-___attribute___|___data-wao-bind-___に続けて設定対象となる___属性名___を指定します。|
+|___collection.property___|属性値に設定する対象のデータを___コレクション名.プロパティ名___の形式で指定します。|
 
 data-wao-bindと併用することも可能です。
 データベースから1件のデータを取得して、そのデータを属性値に指定する例をあげます。以下のURLにアクセスしたとします。
@@ -113,7 +134,7 @@ http://ホスト名:ポート番号/index.html?event.id=123
 ```javascript
 { event: { id: 123, name: "忘年会" } }
 ```
-このデータを表示するためにはHTMLの任意のタグに以下の属性を埋め込みます。
+このデータのid値をid属性に設定するためにはHTMLの任意のタグにdata-wao-bind-id属性を埋め込みます。
 
 ```html
 <!DOCTYPE html>
@@ -145,7 +166,9 @@ http://ホスト名:ポート番号/index.html?event.id=123
   <li data-wao-iterator="collection" data-wao-bind="collection.property">この文字列は置き換えられます</li>
 </ul>
 ```
-___collection___ ： 繰り返し表示する対象のデータを___コレクション名___の形式で指定します。
+|書式|解説|
+|---|---|
+|___collection___|繰り返し表示する対象のデータを___コレクション名___の形式で指定します。|
 
 出力時にはdata-wao-iterator属性は削除されます。この属性情報がクライアントに出力されることはありません。
 データベースから3件のデータを取得して、そのデータを表示させる例をあげます。以下のURLにアクセスしたとします。
@@ -318,14 +341,16 @@ data-wao-iterator属性が含まれるタグと同じレベルで自身よりも
 ### <a name="bind-get-param"></a>GETパラメタを書き換える src/href/action/content属性
 
 一覧画面から詳細画面へ移動するためのURL生成など、GETパラメタの値を変更したい場合に利用します。
-data-wao-bind-src属性を指定するなども実現可能ですがその場合の指定方法は煩雑になるので、
-GETパラメタを書き換える方法がより直感的に記載することができます。静的HTMLでそのまま画面遷移を確認することも可能になります。
+data-wao-bind-src属性を指定することでも実現可能ですがその場合の指定方法は煩雑になるので、
+本方法がの方がより直感的に記述することができます。
+静的HTMLで動作確認する場合にも、画面遷移（特にURL）を忠実に再現できるため便利です。
 
 ```html
 <a href="index.html?collection.property=">リンク</a>
 ```
-
-___collection.property___ ： GETパラメタを書き換えたいパラメタ名だけを指定します。値が指定されている場合は動作しません。
+|書式|解説|
+|---|---|
+|___collection.property___|指定値を書き換えたいGETパラメタの___パラメタ名___だけを指定します。すでに値が指定されている場合、この機能は動作しません。|
 
 ```
 http://ホスト名:ポート番号/list.html
