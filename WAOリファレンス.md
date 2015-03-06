@@ -98,17 +98,34 @@ http://ホスト名:ポート番号/index.html?event.id=123
 data-wao-bind属性で参照した値は**パイプ**という機能によって、その値を加工または変換することができます。
 
 ```html
-<div data-wao-bind="collection.property|func">この文字列は置き換えられます</div>
+<div data-wao-bind="collection.property|pipeName">この文字列は置き換えられます</div>
 ```
 
 |書式|解説|
 |---|---|
-|___func___|値を加工するjavascriptの関数を下記で説明するオブジェクトの___プロパティ名___で指定します。|
+|___pipeName___|値を変換するマッピングオブジェクト、または値を加工するjavascript関数を下記で説明するオブジェクトの___プロパティ名___で指定します。|
 
 実行したい関数はjavascriptファイルに記述して、アプリケーションのベースディレクトリから辿って以下の位置に配置します。
 ```
 /templates/_LOCAL/exec_at_server/
 ```
+```javascript
+if ($) {
+  $.data($('html')[0], 'userdefine', {
+    "mapperName": {
+       "beforeValue": "afterValue",
+       "beforeValue2": "afterValue2",
+       "beforeValue3": "afterValue3"
+    },
+    "convertFunc": function(v, o) {
+      // process
+      return v;
+    }
+  });
+}
+```
+**※この記述方法は直感的ではないため今後変更される可能性があります。**
+
 
 [目次へ戻る](#data_hyouji)
 
