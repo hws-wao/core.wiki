@@ -68,6 +68,114 @@ WAOが目指すのは、できる限り不要なものを排除して、最低�
 
 ### <a name="get"></a>データベースからの取得
 
+データベースからデータを取得する際、クエリストリングで検索条件を指定します。
+検索条件を指定するには、パラメータ名を以下の形式とします。
+```
+[or__[{group_name}__]]{collection.field_name}[__{operand}]
+```
+
+指定可能な{operand}は、以下のとおりです。
+
+|operand|解説|
+|---|---|
+|eq|指定された値に等しい|
+|gt|指定された値よりも大きい|
+|gte|指定された値以上|
+|lt|指定された値よりも小さい|
+|lte|指定された値以下|
+|ne|指定された値と等しくない|
+|in|指定された値のいずれかに一致|
+|nin|指定された値のいずれにも一致しない|
+
+
+クエリストリングで検索条件を指定し、データを取得する例をいくつかあげます。
+
+データベースに以下のようなデータが登録されていたとします。
+
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+{ friends : { name: "Jiro", gender: "m", blood_type: "B", weight: "400"} }
+{ friends : { name: "Saburo", gender: "m", blood_type: "AB", weight: "350"} }
+{ friends : { name: "Hanako", gender: "f", blood_type: "O", weight: "450"} }
+{ friends : { name: "Kanako", gender: "f", blood_type: "A", weight: "400"} }
+{ friends : { name: "Nanako", gender: "f", blood_type: "B", weight: "350"} }
+```
+
+friendsコレクションからnameが"Taro"のレコードを抽出します。
+{operand}省略時は、__eq__が指定されたものと判断します。
+```
+?friends.name=Taro
+```
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+```
+
+friendsコレクションからweightが400より大きいレコードを抽出します。
+```
+?friends.weight__gt=400
+```
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+{ friends : { name: "Hanako", gender: "f", blood_type: "O", weight: "450"} }
+```
+
+inとninは、同一のパラメータ名で複数の条件を指定することになります。
+friendsのblood_typeが"A"または"B"のレコードを抽出します。
+```
+?friends.blood_type=A&friends.blood_type=B
+```
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+{ friends : { name: "Jiro", gender: "m", blood_type: "B", weight: "400"} }
+{ friends : { name: "Kanako", gender: "f", blood_type: "A", weight: "400"} }
+{ friends : { name: "Nanako", gender: "f", blood_type: "B", weight: "350"} }
+```
+
+複数の条件を指定することも可能です。
+friendsコレクションのweightが400以上、かつ、genderが"m"のレコードを抽出します。
+```
+?friends.weight__gte=400&friends.gender=m
+```
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+{ friends : { name: "Jiro", gender: "m", blood_type: "B", weight: "400"} }
+```
+
+1つのフィールドに対して複数の条件を指定することも可能です。
+friendsコレクションのweightが400以上、かつ、450より小さいレコードを抽出します。
+```
+?friends.weight__gte=400&friends.weight__lt=450
+```
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+{ friends : { name: "Hanako", gender: "f", blood_type: "O", weight: "450"} }
+```
+
+[or__[{group_name}__]]を指定することで、複数の条件式を組み合わせたより複雑な検索条件を指定できます。
+
+friendsコレクションのgenderが"f"または、weightが450以上のレコードを抽出します。
+```
+?or__friends.gender=f&or__friends.weight__gte=450
+```
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+{ friends : { name: "Saburo", gender: "m", blood_type: "AB", weight: "350"} }
+{ friends : { name: "Hanako", gender: "f", blood_type: "O", weight: "450"} }
+{ friends : { name: "Kanako", gender: "f", blood_type: "A", weight: "400"} }
+{ friends : { name: "Nanako", gender: "f", blood_type: "B", weight: "350"} }
+```
+
+group_nameは、組み合わせをグルーピングしたい場合に指定します。
+friendsコレクションのblood_typeが"A"または"B"、かつ、weightが450以上または350以下のレコードを抽出します。
+```
+?or__g1__friends.blood_type=A&or__g1__friends.blood_type=B&or__g2__friends.weight__gte=450&or__g2__friends.weight__lte=350
+```
+```javascript
+{ friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
+{ friends : { name: "Nanako", gender: "f", blood_type: "B", weight: "350"} }
+```
+
+
 ---
 
 ## データ表示（HTMLタグ属性）
