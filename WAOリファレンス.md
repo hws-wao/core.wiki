@@ -58,9 +58,83 @@ WAOが目指すのは、できる限り不要なものを排除して、最低�
 
 ### <a name="post"></a>データの登録
 
+データベースにデータを登録するには、以下のルールでHTMLをコーディングします。
+wao v3.0では、複数レコードを一括で登録することはできません。
+
+1. formのmethod属性に__post__を指定します。
+
+2. POSTデータのname属性を___collection.property___の形式で指定します。
+
+eventコレクションにデータを登録する例をあげます。
+
+```html
+<!DOCTYPE html>
+<html><head><title>データを登録する</title></head>
+<body>
+<form method="post">
+<input type="text" name="event.name">
+<input type="submit">
+</form>
+</body></html>
+```
+
+[目次へ戻る](#%E7%9B%AE%E6%AC%A1)
+
+
 ### <a name="patch"></a>データの更新
 
+データベースのデータを更新するには、以下のルールでHTMLをコーディングします。
+
+1. formのmethod属性に__post__を指定します。
+
+2. methodに___patch___を指定します。
+
+3. 更新条件を指定します。
+
+4. POSTデータのname属性を___collection.property___の形式で指定します。
+
+eventコレクションのnameフィールドを更新する例をあげます。
+
+```html
+<!DOCTYPE html>
+<html><head><title>データを更新する</title></head>
+<body>
+<form method="post">
+<input type="text" name="event.name">
+<input type="hidden" name="_DB._cond.event.id" value="14300578362951958">
+<input type="hidden" name="_method" value="patch">
+<input type="submit">
+</form>
+</body></html>
+```
+
+[目次へ戻る](#%E7%9B%AE%E6%AC%A1)
+
 ### <a name="delete"></a>データの削除
+
+データベースのデータを削除するには、以下のルールでHTMLをコーディングします。
+
+1. formのmethod属性に__post__を指定します。
+
+2. methodに___delete___を指定します。
+
+3. 削除条件を指定します。
+
+eventコレクションのレコードを削除する例をあげます。
+
+```html
+<!DOCTYPE html>
+<html><head><title>データを削除する</title></head>
+<body>
+<form method="post">
+<input type="hidden" name="_DB._cond.event.id" value="14300578362951958">
+<input type="hidden" name="_method" value="delete">
+<input type="submit">
+</form>
+</body></html>
+```
+
+[目次へ戻る](#%E7%9B%AE%E6%AC%A1)
 
 ---
 
@@ -174,6 +248,8 @@ friendsコレクションのblood_typeが"A"または"B"、かつ、weightが450
 { friends : { name: "Taro", gender: "m", blood_type: "A", weight: "450"} }
 { friends : { name: "Nanako", gender: "f", blood_type: "B", weight: "350"} }
 ```
+
+[目次へ戻る](#%E7%9B%AE%E6%AC%A1)
 
 
 ---
