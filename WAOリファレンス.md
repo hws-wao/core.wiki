@@ -25,6 +25,10 @@
  - [兄弟要素の取り扱い](#data-wao-iterator_node)
 - [GETパラメタを書き換える src/href/action/content属性](#bind-get-param)
 
+#### データ暗号化
+- [データを暗号化して登録・更新する](#encrypt)
+- [暗号化したフィールドを検索条件にする](#encrypt_find)
+
 #### その他の機能
 - http-equiv="refresh"によるリダイレクト処理
 
@@ -59,7 +63,7 @@ WAOが目指すのは、できる限り不要なものを排除して、最低�
 ### <a name="post"></a>データの登録
 
 データベースにデータを登録するには、以下のルールでHTMLをコーディングします。
-なお、wao v3.0では、複数レコードを一括で登録することはできません。
+なお、wao v2.2では、複数レコードを一括で登録することはできません。
 
 - formのmethod属性に__post__を指定します。
 
@@ -627,3 +631,36 @@ HTMLファイルではemployeeコレクションを指定している箇所が�
 ```
 
 [目次へ戻る](#data_hyouji)
+
+---
+
+## データ暗号化
+
+### <a name="encrypt"></a>データを暗号化して登録・更新する
+データを暗号化して登録・更新するには、name属性の___{collection.property}___の後ろに ```__enc```を付与します。
+
+userコレクションのpassフィールドを暗号化する例を記します。
+```html
+<!DOCTYPE html>
+<html><head><title>データを暗号化して登録する</title></head>
+<body>
+<form method="post">
+<input type="text" name="user.user_id">
+<input type="password" name="user.pass__enc">
+<input type="submit">
+</form>
+</body></html>
+```
+
+### <a name="encrypt_find"></a>暗号化したフィールドを検索条件にする
+
+暗号化したフィールドを検索条件に指定するには、パラメータ名を以下の形式で指定します。
+
+```
+[or__[{group_name}__]]{collection.field_name}[__{operand}][__enc]
+```
+userコレクションからuser_idが"admin"で、passが"pass123"のレコードを抽出する例
+
+```
+?user.user_id=admin&user.pass__enc=pass123
+```
