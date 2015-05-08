@@ -164,7 +164,7 @@ WAOアプリへファイルをPOSTすることで、ファイルをWAOアプリ�
 </form>
 ```
 
-{file_path}部分にファイルを保存する先を入れます。POST先のURLはファイル保存先に影響しません。 ```/uploads/image.png``` にデータを保存する場合下記のようにコーディングします。
+{file_path}部分にファイルを保存する先を入れます。POST先のURLはファイル保存先に影響しません。 ```/uploads/image.png``` にファイルを保存する場合下記のようにコーディングします。
 
 ```
 <form method="post" enctype="multipart/form-data">
