@@ -9,8 +9,8 @@
 - [データの登録](#post)
 - [データの更新](#patch)
 - [データの削除](#delete)
-- ファイルの保存
-- ファイルの削除
+- [ファイルの保存](#file-save)
+- [ファイルの削除](#file-delete)
 
 #### データ取得（クエリストリング）
 - [データベースからの取得](#get)
@@ -146,6 +146,51 @@ eventコレクションのレコードを削除する例をあげます。
 </form>
 </body></html>
 ```
+
+[目次へ戻る](#%E7%9B%AE%E6%AC%A1)
+
+---
+
+### <a name="file-save"></a>ファイルの保存
+
+#### ファイルパスを指定したファイル保存
+
+WAOアプリへファイルをPOSTすることで、ファイルをWAOアプリ内に保存することができます。POSTする際の形式は下記の通りです。
+
+```
+<form method="post" enctype="multipart/form-data">
+    <input type="file" name="_FILE.{file_path}" />
+    <input type="submit" value="送信" />
+</form>
+```
+
+{file_path}部分にファイルを保存する先を入れます。POST先のURLはファイル保存先に影響しません。 ```/uploads/image.png``` にデータを保存する場合下記のようにコーディングします。
+
+```
+<form method="post" enctype="multipart/form-data">
+    <input type="file" name="_FILE./uploads/image.png" />
+    <input type="submit" value="送信" />
+</form>
+```
+
+#### ディレクトリパスを指定したファイル保存
+
+ファイルの保存先にディレクトリを指定した場合、ファイルのSHA1ハッシュ値をファイル名にした
+
+[目次へ戻る](#%E7%9B%AE%E6%AC%A1)
+
+---
+
+### <a name="file-delete"></a>ファイルの削除
+
+
+
+[目次へ戻る](#%E7%9B%AE%E6%AC%A1)
+
+---
+
+### <a name="file-delete"></a>ファイルの削除
+
 
 [目次へ戻る](#%E7%9B%AE%E6%AC%A1)
 
