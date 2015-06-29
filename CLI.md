@@ -1,6 +1,6 @@
 # WAOのCommand Line Interface について
 
-## Usage
+## 使い方
 
 ### 雛形作成
 
